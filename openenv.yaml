@@ -1,0 +1,54 @@
+name: email-triage-env
+version: 1.0.0
+description: A real-world email triage environment where an AI agent classifies incoming emails, decides actions, and drafts smart replies — exactly the kind of task Meta/Hugging Face would use in post-training RL runs.
+tags:
+  - email
+  - productivity
+  - triage
+  - customer-support
+  - real-world
+
+author: Omkar Dahiwal
+license: MIT
+
+observation_space:
+  type: object
+  properties:
+    current_email:
+      type: object
+      description: The email the agent is currently looking at
+    inbox_summary:
+      type: string
+      description: Short summary of previous emails and actions taken
+
+action_space:
+  type: object
+  properties:
+    action_type:
+      type: string
+      enum: [classify, reply, archive, forward, snooze, delete]
+    classification:
+      type: string
+      enum: [spam, important, promotional, personal, work]
+    reply_draft:
+      type: string
+      description: Optional reply text when action_type is "reply"
+
+reward_space:
+  type: number
+  min: -1.0
+  max: 1.0
+
+tasks:
+  - id: easy_classify
+    name: "Easy - Email Classification"
+    description: Correctly classify the email type (spam/important/etc.)
+    difficulty: easy
+  - id: medium_action
+    name: "Medium - Decide Correct Action"
+    description: Classify + choose the right action (reply/archive/etc.)
+    difficulty: medium
+  - id: hard_reply
+    name: "Hard - Smart Reply Drafting"
+    description: Classify + write a high-quality, context-aware reply
+    difficulty: hard
