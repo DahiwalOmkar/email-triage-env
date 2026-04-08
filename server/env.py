@@ -64,6 +64,7 @@ class EmailTriageEnv(Environment[EmailTriageAction, EmailTriageObservation, Stat
         reward_value = self._compute_dense_reward(action)
         self.cumulative_reward += reward_value
         self.done = self.step_count >= 3
+        grader_score = self._get_grader_score(action)
 
         self.inbox_summary = f"Recent actions: {len(self.history)} | Last: {action.action_type}"
 
@@ -73,12 +74,8 @@ class EmailTriageEnv(Environment[EmailTriageAction, EmailTriageObservation, Stat
             available_actions=["classify", "reply", "archive", "forward", "snooze", "delete"],
             reward=round(reward_value, 3),
             done=self.done,
-            metadata={
-                "task": self.current_task,
-                "step_count": self.step_count,
-                "cumulative_reward": self.cumulative_reward,
-                "grader_score": self._get_grader_score(action),
-            },
+            grader_score=grader_score,
+            step_count=self.step_count,
         )
 
         return observation
@@ -127,11 +124,6 @@ class EmailTriageEnv(Environment[EmailTriageAction, EmailTriageObservation, Stat
         return State(
             episode_id=self.current_task,
             step_count=self.step_count,
-            current_email_id=self.current_email["id"] if self.current_email else None,
-            task=self.current_task,
-            inbox_summary=self.inbox_summary,
-            done=self.done,
-            cumulative_reward=self.cumulative_reward,
         )
 
     def close(self) -> None:

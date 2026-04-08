@@ -4,19 +4,11 @@ MANDATORY Baseline Inference Script for OpenEnv Hackathon
 
 import os
 import sys
-import importlib.util
 
-# BULLETPROOF DYNAMIC IMPORT (fixes all import errors)
-spec = importlib.util.spec_from_file_location("env", "env.py")
-if spec is None or spec.loader is None:
-    raise ImportError("Could not load env.py")
-env_module = importlib.util.module_from_spec(spec)
-sys.modules["env"] = env_module
-spec.loader.exec_module(env_module)
+# Add the current directory to path for imports
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-EmailTriageEnv = env_module.EmailTriageEnv
-get_tasks = env_module.get_tasks
-
+from email_triage_env.server.env import EmailTriageEnv, get_tasks
 from openai import OpenAI
 
 # === REQUIRED ENVIRONMENT VARIABLES ===
@@ -69,21 +61,21 @@ Reply with valid JSON only:
         except:
             action_dict = {"action_type": "archive", "classification": "promotional"}
 
-        obs, reward, done, info = env_instance.step(action_dict)
-        total_reward += reward.value
+        obs = env_instance.step(action_dict)
+        total_reward += obs.reward
         steps_taken = step + 1
 
         print(f"STEP action={action_dict}")
 
-        if done:
+        if obs.done:
             break
 
-    print(f"END score={info.get('grader_score', 0.0)} reward={total_reward}")
+    print(f"END score={obs.grader_score} reward={total_reward}")
 
     return {
         "task": task_id,
         "final_reward": total_reward,
-        "grader_score": info.get("grader_score", 0.0),
+        "grader_score": obs.grader_score,
         "steps": steps_taken
     }
 

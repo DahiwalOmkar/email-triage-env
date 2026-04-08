@@ -30,3 +30,7 @@ class EmailTriageObservation(Observation):
     current_email: Dict[str, Any] = Field(..., description="Email being processed")
     inbox_summary: str = Field(..., description="Summary of previous actions")
     available_actions: List[str] = Field(default=["classify", "reply", "archive", "forward", "snooze", "delete"])
+    reward: Optional[float] = Field(default=0.0, description="Reward from last action")
+    done: Optional[bool] = Field(default=False, description="Whether episode is done")
+    grader_score: Optional[float] = Field(default=0.0, description="Grader score for task")
+    step_count: Optional[int] = Field(default=0, description="Number of steps taken")
